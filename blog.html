@@ -71,20 +71,20 @@
 
   /* Blog 3x3 Grid */
   .blog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 26px; }
-  
+
   .blog-card { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #fff; transition: transform 0.2s, box-shadow 0.2s; display: flex; flex-direction: column; box-shadow: var(--shadow-sm); }
   .blog-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: #cbd5e1; }
-  
+
   .card-img-wrap { height: 200px; overflow: hidden; position: relative; background: #e2e8f0; }
   .card-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease; }
   .blog-card:hover .card-img { transform: scale(1.05); }
-  
+
   .card-body { padding: 22px; flex: 1; display: flex; flex-direction: column; }
   .card-tag { display: inline-block; font-size: 0.72rem; text-transform: uppercase; font-weight: 800; color: #9a6700; background: rgba(200,147,10,0.12); padding: 3px 10px; border-radius: 12px; margin-bottom: 10px; letter-spacing: 0.5px; align-self: flex-start; }
   .card-title { font-size: 1.15rem; color: var(--primary-dark); font-weight: 800; margin-bottom: 10px; line-height: 1.4; text-decoration: none; }
   .card-title:hover { color: var(--accent); }
   .card-excerpt { font-size: 0.88rem; color: #64748b; line-height: 1.6; margin-bottom: 18px; flex: 1; }
-  
+
   .card-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; color: #94a3b8; border-top: 1px solid #f1f5f9; padding-top: 14px; font-weight: 600; }
   .card-link { color: var(--primary); font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
   .card-link:hover { color: var(--accent); }
@@ -160,7 +160,11 @@
   "name": "Jingyue Glassware B2B Buyer Knowledge Hub & Engineering Insights",
   "description": "Official B2B glassware blog: Deep-dive articles on glass materials, laser engraving, dishwashing durability, bar par levels, and import customs compliance.",
   "url": "https://www.jingyueglass.com/blog",
-  "publisher": { "@type": "Organization", "name": "Wuhan Jingyueda Household Products Co., Ltd.", "url": "https://www.jingyueglass.com/" }
+  "publisher": {
+    "@type": "Organization",
+    "name": "Wuhan Jingyueda Household Products Co., Ltd.",
+    "url": "https://www.jingyueglass.com/"
+  }
 }
 </script>
   <link rel="stylesheet" href="/assets/inquiry-modal.css?v=20261114-3">
@@ -189,7 +193,7 @@
 </div>
 
 <div class="container" id="hub-container">
-  
+
   <!-- Featured Protocol Banners -->
   <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));gap:20px;margin-bottom:32px;">
     <div style="background:#fff;border:1px solid #e2e8f0;border-left:4px solid #c8930a;border-radius:10px;padding:20px;box-shadow:0 2px 8px rgba(13,37,64,0.06);">
