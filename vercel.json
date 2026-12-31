@@ -23,6 +23,17 @@
   ],
   "redirects": [
     {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "jingyueglass.com"
+        }
+      ],
+      "destination": "https://www.jingyueglass.com/$1",
+      "permanent": true
+    },
+    {
       "source": "/products",
       "destination": "/glassware-product-catalog",
       "permanent": true
