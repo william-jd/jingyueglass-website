@@ -19,6 +19,24 @@
           "value": "public, max-age=31536000, immutable"
         }
       ]
+    },
+    {
+      "source": "/llms.txt",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/llms-full.txt",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
     }
   ],
   "redirects": [
@@ -31,6 +49,11 @@
         }
       ],
       "destination": "https://www.jingyueglass.com/$1",
+      "permanent": true
+    },
+    {
+      "source": "/amazon-fba-glassware-supplier-private-label",
+      "destination": "/amazon-dtc-brand-glassware-supply",
       "permanent": true
     },
     {
