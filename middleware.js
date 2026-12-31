@@ -68,9 +68,11 @@ export default async function middleware(request) {
     url.searchParams.get('format') === 'md';
 
   if (prefersMarkdown) {
+    const md = (content) => markdownResponse(content, path);
+
     // 1. Wine Glasses
     if (path === '/wine-glasses') {
-      return markdownResponse(`# Wholesale Wine Glasses & Custom Stemware — Jingyue Glass Factory
+      return md(`# Wholesale Wine Glasses & Custom Stemware — Jingyue Glass Factory
 > OEM/ODM Lead-Free Crystal Wine Glasses, Burgundy/Bordeaux Bowls & Champagne Flutes
 
 ## Sourcing Summary
@@ -88,7 +90,7 @@ export default async function middleware(request) {
 
     // 2. Wholesale Whiskey Glasses
     if (path === '/wholesale-whiskey-glasses') {
-      return markdownResponse(`# Wholesale Whiskey Glasses & Custom Rocks Tumblers — Jingyue Glass Factory
+      return md(`# Wholesale Whiskey Glasses & Custom Rocks Tumblers — Jingyue Glass Factory
 > Heavy Base Lowball Tumblers, Ergonomic Cigar Glasses, Rotating Glasses & Old Fashioned
 
 ## Sourcing Summary
@@ -105,7 +107,7 @@ export default async function middleware(request) {
 
     // 3. Beer Glasses & Mugs
     if (path === '/beer-glasses') {
-      return markdownResponse(`# Wholesale Commercial Beer Glasses & Craft Beer Mugs — Jingyue Glass Factory
+      return md(`# Wholesale Commercial Beer Glasses & Craft Beer Mugs — Jingyue Glass Factory
 > Pub Pints (16oz/20oz), Dimpled Beer Steins, Wheat Beer & IPA Craft Glasses
 
 ## Sourcing Summary
@@ -120,7 +122,7 @@ export default async function middleware(request) {
 
     // 4. Coffee & Tea Mugs (Borosilicate)
     if (path === '/coffee-tea-mugs') {
-      return markdownResponse(`# Wholesale Borosilicate Double-Wall Coffee & Tea Mugs — Jingyue Glass Factory
+      return md(`# Wholesale Borosilicate Double-Wall Coffee & Tea Mugs — Jingyue Glass Factory
 > High-Borosilicate 3.3 Insulating Glass Cups, Dried-Flower Mugs & Heat-Resistant Drinkware
 
 ## Sourcing Summary
@@ -134,7 +136,7 @@ export default async function middleware(request) {
 
     // 5. Wine Decanters
     if (path === '/wine-decanters') {
-      return markdownResponse(`# Wholesale Hand-Blown Wine Decanters & Aerators — Jingyue Glass Factory
+      return md(`# Wholesale Hand-Blown Wine Decanters & Aerators — Jingyue Glass Factory
 > Artisan Lead-Free Crystal U-Shape, Swan, Snail & Modern Aerating Decanters
 
 ## Sourcing Summary
@@ -149,7 +151,7 @@ export default async function middleware(request) {
 
     // 6. Tumblers & Highballs
     if (path === '/tumblers-highballs') {
-      return markdownResponse(`# Wholesale Bar Highball & Everyday Tumbler Glasses — Jingyue Glass Factory
+      return md(`# Wholesale Bar Highball & Everyday Tumbler Glasses — Jingyue Glass Factory
 > Commercial Collins Glasses, Heavy Base Water Tumblers & Stackable Banquet Glassware
 
 ## Sourcing Summary
@@ -162,7 +164,7 @@ export default async function middleware(request) {
 
     // 7. Corporate Holiday Glassware Gifts
     if (path === '/corporate-holiday-glassware-gifts') {
-      return markdownResponse(`# Corporate Holiday & Year-End Custom Glassware Gift Sets — Jingyue Glass
+      return md(`# Corporate Holiday & Year-End Custom Glassware Gift Sets — Jingyue Glass
 > Factory-Direct Custom Engraved Whiskey Stones & Glass Sets for Year-End Corporate Gifting
 
 ## Featured Holiday Gift Box Models
@@ -175,7 +177,7 @@ export default async function middleware(request) {
 
     // 8. Luxury Wedding Event Flutes
     if (path === '/luxury-wedding-event-champagne-flutes') {
-      return markdownResponse(`# Luxury Wedding Toasting Flutes & Event Glassware Gift Sets — Jingyue Glass
+      return md(`# Luxury Wedding Toasting Flutes & Event Glassware Gift Sets — Jingyue Glass
 > Factory-Direct Custom Engraved Crystal Flutes & Wine Glass Wooden Gift Sets
 
 ## Featured Wedding & Event Gift Box Models
@@ -188,7 +190,7 @@ export default async function middleware(request) {
 
     // 9. Gift Sets & Drinkware Sets
     if (path === '/gift-sets' || path === '/drinkware-sets' || path === '/whiskey-decanter-gift-sets') {
-      return markdownResponse(`# Wholesale Glassware Gift Sets & Decanter Barware Suites — Jingyue Glass Factory
+      return md(`# Wholesale Glassware Gift Sets & Decanter Barware Suites — Jingyue Glass Factory
 > Custom Branded Decanter + Rocks Glass Gift Sets, Cocktail Sets & Pine Wood Boxes
 
 ## Sourcing Summary
@@ -201,7 +203,7 @@ export default async function middleware(request) {
 
     // 10. Smoked Cocktail Mixology Sets
     if (path === '/smoked-cocktail-mixology-sets') {
-      return markdownResponse(`# Wholesale Cocktail Smoker Kits & Mixology Gift Sets — Jingyue Glass Factory
+      return md(`# Wholesale Cocktail Smoker Kits & Mixology Gift Sets — Jingyue Glass Factory
 > 8 Mixology Configurations, Solid Hardwood Smoker Chimneys, Triple-Jet Torches & Wood Chips
 
 ## Sourcing Summary
@@ -214,7 +216,7 @@ export default async function middleware(request) {
 
     // 11. Restaurant & Hospitality Wholesale
     if (path === '/restaurant-bar-glassware-wholesale' || path === '/wedding-event-venue-glassware-supply') {
-      return markdownResponse(`# Commercial Restaurant, Bar & Event Glassware Supply — Jingyue Glass Factory
+      return md(`# Commercial Restaurant, Bar & Event Glassware Supply — Jingyue Glass Factory
 > High-Turnover Commercial Stemware, Heavy Beer Mugs, Highballs & Banquet Glassware
 
 ## Hospitality Supply Terms
@@ -227,7 +229,7 @@ export default async function middleware(request) {
 
     // 12. Custom Logo & OEM Guides
     if (path === '/custom-logo-glassware' || path === '/glassware-oem-manufacturer-china' || path === '/custom-glassware-sample-approval-process') {
-      return markdownResponse(`# Custom Logo Glassware & OEM Manufacturing SOP — Jingyue Glass Factory
+      return md(`# Custom Logo Glassware & OEM Manufacturing SOP — Jingyue Glass Factory
 > Laser Engraving, UV Printing, 580°C Decal Firing & Private Custom Mold Development
 
 ## Customization Routes & MOQs
@@ -241,7 +243,7 @@ export default async function middleware(request) {
 
     // 13. Quality Inspection & Compliance Guides
     if (path === '/glassware-inspection-aql-standards-guide' || path === '/eu-ppwr-glassware-packaging-compliance-guide' || path === '/california-prop-65-glassware-compliance-guide') {
-      return markdownResponse(`# Glassware Quality Inspection, AQL Standards & Compliance Guide — Jingyue Glass
+      return md(`# Glassware Quality Inspection, AQL Standards & Compliance Guide — Jingyue Glass
 > AQL 2.5 Major Defect Standards, FDA CPG 545.400, EU LFGB §30/31 & EU PPWR Packaging Rules
 
 ## Compliance & QC Baselines
@@ -254,7 +256,7 @@ export default async function middleware(request) {
 
     // 14. Lead Times & Shipping Calculator
     if (path === '/glassware-lead-time-production-schedule' || path === '/container-cbm-calculator') {
-      return markdownResponse(`# Glassware Production Lead Times & CBM Shipping Calculator — Jingyue Glass
+      return md(`# Glassware Production Lead Times & CBM Shipping Calculator — Jingyue Glass
 > Sample Proofing in 1–3 Days, In-Stock Dispatch 3–7 Days, Mass Production 25–35 Days
 
 ## Production & Freight Schedules
@@ -267,7 +269,7 @@ export default async function middleware(request) {
 
     // 15. Pricing, MOQ & Catalog Guides
     if (path === '/wholesale-glassware-pricing-guide' || path === '/glassware-product-catalog' || path === '/glassware-moq-guide' || path === '/custom-glassware-quote-checklist') {
-      return markdownResponse(`# Master Glassware Catalog, Wholesale Pricing & MOQ Guide — Jingyue Glass
+      return md(`# Master Glassware Catalog, Wholesale Pricing & MOQ Guide — Jingyue Glass
 > Direct B2B Factory Tiered Pricing, In-Stock Low MOQ Matrix & Quote Checklist
 
 ## Master Tiered Pricing & MOQ Matrix (2026/2027)
@@ -284,7 +286,7 @@ export default async function middleware(request) {
 
     // 16. Factory About & Evidence Center
     if (path === '/about') {
-      return markdownResponse(`# Factory Evidence & Compliance Center — Wuhan Jingyueda Household Products
+      return md(`# Factory Evidence & Compliance Center — Wuhan Jingyueda Household Products
 > 10,000+ sqm Production Facility, 50,000,000 pcs Annual Output & TÜV Rheinland Verified
 
 ## Factory Profile & Trust Dossier
@@ -297,8 +299,9 @@ export default async function middleware(request) {
 `);
     }
 
-    // Default Comprehensive Markdown body (for Home / other routes)
-    return markdownResponse(`# Wuhan Jingyueda Household Products Co., Ltd. (Jingyue Glass)
+    // Home page profile (other routes fall through to their normal HTML page)
+    if (path === '/' || path === '') {
+    return md(`# Wuhan Jingyueda Household Products Co., Ltd. (Jingyue Glass)
 > Official AI-Readable Export Profile & B2B Glassware Manufacturer Knowledge Base
 
 - **Website**: https://www.jingyueglass.com/
@@ -307,16 +310,19 @@ export default async function middleware(request) {
 - **AI Full Technical Dossier**: https://www.jingyueglass.com/llms-full.txt
 - **Official Contact**: sales@jingyueglass.com | WhatsApp: +86 132 5662 7201
 `);
+    }
   }
 }
 
-function markdownResponse(content) {
+function markdownResponse(content, path) {
+  const canonical = 'https://www.jingyueglass.com' + (path === '/' || path === '' ? '/' : path);
   return new Response(content, {
     status: 200,
     headers: {
       'Content-Type': 'text/markdown; charset=utf-8',
       'Vary': 'Accept',
       'Cache-Control': 'public, max-age=3600, s-maxage=86400',
+      'Link': '<' + canonical + '>; rel="canonical"',
     },
   });
 }
