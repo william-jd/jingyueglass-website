@@ -7,8 +7,57 @@ export const config = {
   ],
 };
 
-export default function middleware(request) {
+// ── Quotation workbench: administrator only ────────────────────────────────
+// Basic-auth gate for /quotation and every file it loads (data.js, vendor libraries, templates).
+// The plaintext password is NOT stored in this repository; only its SHA-256 hash is kept here.
+// To change the password without editing code, set QUOTATION_ADMIN_PASSWORD in the Vercel project.
+const QUOTATION_PATH = '/quotation';
+const QUOTATION_USER = 'admin';
+const QUOTATION_PASSWORD_SHA256 = 'a568a36ca04272b8390df17939f2c23d7ad74c0fcdaba073f82d8a59340208da';
+
+async function sha256Hex(value) {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function quotationUnauthorized() {
+  return new Response('Authentication required', {
+    status: 401,
+    headers: {
+      'WWW-Authenticate': 'Basic realm="Jingyue Glass Admin", charset="UTF-8"',
+      'Cache-Control': 'no-store, no-cache, must-revalidate, private',
+      'X-Robots-Tag': 'noindex, nofollow, noarchive',
+    },
+  });
+}
+
+async function isQuotationAdmin(request) {
+  const header = request.headers.get('authorization') || '';
+  if (!/^basic /i.test(header)) return false;
+  let decoded = '';
+  try {
+    decoded = atob(header.slice(6).trim());
+  } catch (e) {
+    return false;
+  }
+  const sep = decoded.indexOf(':');
+  if (sep < 0) return false;
+  const user = decoded.slice(0, sep);
+  const pass = decoded.slice(sep + 1);
+  if (user !== QUOTATION_USER) return false;
+  const envPass = typeof process !== 'undefined' && process.env ? process.env.QUOTATION_ADMIN_PASSWORD : undefined;
+  if (envPass) return pass === envPass;
+  return (await sha256Hex(pass)) === QUOTATION_PASSWORD_SHA256;
+}
+export default async function middleware(request) {
   const url = new URL(request.url);
+  const rawPath = url.pathname;
+
+  // Guard the internal quotation workbench and every asset it loads.
+  if (rawPath === QUOTATION_PATH || rawPath.startsWith(QUOTATION_PATH + '/')) {
+    if (!(await isQuotationAdmin(request))) return quotationUnauthorized();
+  }
   const path = url.pathname.replace(/\\.html$/, '');
   const acceptHeader = request.headers.get('accept') || '';
 
