@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dateNow=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const fieldNames={customer:'客户名称 / To',address:'客户地址 / Address',phone:'客户电话',email:'客户邮箱',date:'报价日期',number:'报价单号',currency:'币种',basis:'价格条款'};
-const settingNames={company:'公司名称',companyAddress:'公司地址',website:'网站及电话',contact:'联系人及电话',sellerEmail:'业务邮箱',terms:'交易条款（按模板）',payment:'收款信息（按模板）'};
+const settingNames={company:'公司名称',companyAddress:'公司地址',website:'网站及电话',contact:'联系人及电话',sellerEmail:'业务邮箱',terms:'交易条款（按模板）',payment:'收款信息（自行填写）'};
 function defaults(){return {customer:'',address:'',phone:'',email:'',date:dateNow(),number:'',currency:'USD',basis:'EXW',company:TEMPLATE['1'].D,companyAddress:TEMPLATE['2'].D,website:TEMPLATE['3'].D,contact:'William   |   Tel: +86 180 6335 4040',sellerEmail:'sales@jingyueglass.com',terms:[19,20,21,22,23,24].map(r=>TEMPLATE[r].A).join('\n'),payment:[19,20,21,22,23,24,25].map(r=>TEMPLATE[r].F).join('\n')};}
 function descriptionValue(v){const t=String(v??'').trim();if(!t||/^(?:n\/?a|null|undefined|[-—/]|cm|mm)$/i.test(t))return '';return t.replace(/\b(?:TBC|TBD|unknown|to be confirmed)\b/gi,'待确认').replace(/待确认\s*(?:cm|mm|ml)\b/gi,'待确认');}
 function tidyDimensions(v){return descriptionValue(v).replace(/[×✕]/g,'*').replace(/\s*\*\s*/g,'*').replace(/(\d)\s+(cm|mm|ml)\b/gi,'$1$2');}
