@@ -8,12 +8,15 @@ export const config = {
 };
 
 // ── Quotation workbench: administrator only ────────────────────────────────
-// Basic-auth gate for /quotation and every file it loads (data.js, vendor libraries, templates).
-// The plaintext password is NOT stored in this repository; only its SHA-256 hash is kept here.
+// Cookie-based login gate for /quotation and every file it loads (data.js, vendor libraries, templates).
+// The plaintext password is NOT stored in this repository; only SHA-256 hashes are kept here.
 // To change the password without editing code, set QUOTATION_ADMIN_PASSWORD in the Vercel project.
 const QUOTATION_PATH = '/quotation';
 const QUOTATION_USER = 'admin';
 const QUOTATION_PASSWORD_SHA256 = 'a568a36ca04272b8390df17939f2c23d7ad74c0fcdaba073f82d8a59340208da';
+const QUOTATION_COOKIE = '__Host-jyq';
+const QUOTATION_SESSION_SHA256 = '70f893bb1a51176938a47d727a9eb90f9f787ca14eb8671c071348c6f4861466';
+const QUOTATION_COOKIE_MAX_AGE = 2592000; // 30 days
 
 async function sha256Hex(value) {
   const bytes = new TextEncoder().encode(value);
@@ -21,18 +24,98 @@ async function sha256Hex(value) {
   return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-function quotationUnauthorized() {
+function getQuotationCookie(request) {
+  const raw = request.headers.get('cookie') || '';
+  for (const part of raw.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx > 0 && part.slice(0, idx).trim() === QUOTATION_COOKIE) {
+      return part.slice(idx + 1).trim();
+    }
+  }
+  return '';
+}
+
+function quotationAssetUnauthorized() {
   return new Response('Authentication required', {
     status: 401,
     headers: {
-      'WWW-Authenticate': 'Basic realm="Jingyue Glass Admin", charset="UTF-8"',
       'Cache-Control': 'no-store, no-cache, must-revalidate, private',
       'X-Robots-Tag': 'noindex, nofollow, noarchive',
     },
   });
 }
 
+function quotationLoginPage(errorMessage) {
+  const err = errorMessage ? '<p class="err">' + errorMessage + '</p>' : '';
+  const html = [
+    '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">',
+    '<title>Jingyue Glass · 报价工作台登录</title><style>',
+    '*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#13293f,#1a3a5c 60%,#234b73);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;padding:20px}',
+    '.card{width:100%;max-width:380px;background:#fff;border-radius:16px;padding:32px 28px 26px;box-shadow:0 18px 50px rgba(0,0,0,.35)}',
+    '.brand{font-weight:800;letter-spacing:.12em;color:#1a3a5c;font-size:15px}.brand span{color:#c8930a}',
+    'h1{margin:14px 0 6px;font-size:21px;color:#1a3a5c}.sub{margin:0 0 18px;color:#5b6b7c;font-size:13px;line-height:1.6}',
+    'label{display:block;font-size:13px;color:#33475b;margin-bottom:6px;font-weight:600}',
+    'input[type=password]{width:100%;height:44px;padding:0 12px;border:1.5px solid #c9d3dd;border-radius:10px;font-size:15px;outline:none}',
+    'input[type=password]:focus{border-color:#c8930a;box-shadow:0 0 0 3px rgba(200,147,10,.18)}',
+    'button{margin-top:16px;width:100%;height:44px;border:0;border-radius:10px;background:#c8930a;color:#fff;font-size:15px;font-weight:700;cursor:pointer}',
+    'button:hover{background:#b5840c}',
+    '.err{margin:0 0 12px;padding:9px 11px;border-radius:8px;background:#fdecea;color:#b42318;font-size:13px}',
+    '.hint{margin:16px 0 0;font-size:12px;color:#8a99a8;text-align:center}.hint a{color:#1a3a5c}',
+    '</style></head><body><main class="card"><div class="brand">JINGYUE <span>GLASS</span></div>',
+    '<h1>内部报价工作台</h1><p class="sub">仅限管理员使用，请输入访问密码后进入。</p>',
+    err,
+    '<form method="post" action="/quotation"><label for="pw">访问密码</label>',
+    '<input id="pw" name="password" type="password" required autofocus autocomplete="current-password" placeholder="请输入管理员密码">',
+    '<button type="submit">进入报价台</button></form>',
+    '<p class="hint">登录后 30 天内免重复输入 · <a href="/">返回官网</a></p></main></body></html>',
+  ].join('');
+  return new Response(html, {
+    status: errorMessage ? 401 : 200,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store, no-cache, must-revalidate, private',
+      'X-Robots-Tag': 'noindex, nofollow, noarchive',
+    },
+  });
+}
+
+async function handleQuotationLogin(request) {
+  let pass = '';
+  try {
+    const body = await request.text();
+    pass = new URLSearchParams(body).get('password') || '';
+  } catch (e) {
+    pass = '';
+  }
+  const envPass = typeof process !== 'undefined' && process.env ? process.env.QUOTATION_ADMIN_PASSWORD : undefined;
+  const ok = envPass ? pass === envPass : (await sha256Hex(pass)) === QUOTATION_PASSWORD_SHA256;
+  if (!ok) return quotationLoginPage('密码不正确，请重新输入。');
+  const token = await sha256Hex('jyq-v1:' + pass);
+  const headers = {
+    'Location': QUOTATION_PATH,
+    'Cache-Control': 'no-store',
+  };
+  if ((await sha256Hex(token)) === QUOTATION_SESSION_SHA256) {
+    headers['Set-Cookie'] = QUOTATION_COOKIE + '=' + token + '; Path=/; Max-Age=' + QUOTATION_COOKIE_MAX_AGE + '; HttpOnly; Secure; SameSite=Lax';
+  }
+  return new Response(null, { status: 303, headers });
+}
+
+function quotationLogout() {
+  return new Response(null, {
+    status: 303,
+    headers: {
+      'Location': QUOTATION_PATH,
+      'Set-Cookie': QUOTATION_COOKIE + '=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax',
+      'Cache-Control': 'no-store',
+    },
+  });
+}
+
 async function isQuotationAdmin(request) {
+  const cookie = getQuotationCookie(request);
+  if (cookie && (await sha256Hex(cookie)) === QUOTATION_SESSION_SHA256) return true;
   const header = request.headers.get('authorization') || '';
   if (!/^basic /i.test(header)) return false;
   let decoded = '';
@@ -50,13 +133,23 @@ async function isQuotationAdmin(request) {
   if (envPass) return pass === envPass;
   return (await sha256Hex(pass)) === QUOTATION_PASSWORD_SHA256;
 }
+
 export default async function middleware(request) {
   const url = new URL(request.url);
   const rawPath = url.pathname;
 
   // Guard the internal quotation workbench and every asset it loads.
   if (rawPath === QUOTATION_PATH || rawPath.startsWith(QUOTATION_PATH + '/')) {
-    if (!(await isQuotationAdmin(request))) return quotationUnauthorized();
+    if (!(await isQuotationAdmin(request))) {
+      if (request.method === 'POST' && (rawPath === QUOTATION_PATH || rawPath === QUOTATION_PATH + '/')) {
+        return await handleQuotationLogin(request);
+      }
+      if (rawPath === QUOTATION_PATH || rawPath === QUOTATION_PATH + '/' || rawPath === QUOTATION_PATH + '/index.html') {
+        return quotationLoginPage();
+      }
+      return quotationAssetUnauthorized();
+    }
+    if (url.searchParams.get('logout') === '1') return quotationLogout();
   }
   const path = url.pathname.replace(/\\.html$/, '');
   const acceptHeader = request.headers.get('accept') || '';
